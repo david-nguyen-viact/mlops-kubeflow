@@ -1,0 +1,20 @@
+name: Image Classifier Evaluation
+description: Evaluate image classification model
+inputs:
+  - {name: dataset, type: Dataset, description: 'Path to data.'}
+  - {name: model, type: Model, description: 'Path to pretrained model.'}
+  - {name: metrics, type: String, description: 'Evaluation metrics. Separated by `:`. Eg: accuracy:f1.'}
+
+outputs:
+  - {name: eval_result, type: Metrics}
+
+implementation:
+  container:
+    image: 107.120.70.138:5000/image_classifier_eval
+    command: [python3, src/eval.py]
+    args: [
+      --dataset, {inputPath: dataset},
+      --model, {inputPath: model},
+      --metrics, {inputValue: metrics},
+      --eval_result, {outputPath: eval_result},
+    ]

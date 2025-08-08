@@ -1,0 +1,20 @@
+name: Data Preparation
+description: Image preprocessing for image classification model
+inputs:
+  - {name: raw_dataset_path, type: String, description: 'Path to training data..'}
+  - {name: train_val_ratio, type: String, default: '0.8:0.2', description: 'Train/validation ratio. Eg: "0.8:0.2".'}
+  - {name: max_image_size, type: Integer, default: 224, description: 'Maximum image size.'}
+
+outputs:
+  - {name: prepared_data, type: Dataset}
+
+implementation:
+  container:
+    image: 107.120.70.138:5000/image_classifier_data_prepare
+    command: [python3, src/prepare_data.py]
+    args: [
+      --raw_dataset_path, {inputValue: raw_dataset_path},
+      --train_val_ratio, {inputValue: train_val_ratio},
+      --max_image_size, {inputValue: max_image_size},
+      --output, {outputPath: prepared_data},
+    ]

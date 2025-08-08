@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kubeflow</title>
+
+
+    <script src="/static/jquery-3.6.0.min.js"></script>
+    <script src="/static/bootstrap.bundle.min.js"></script>
+    <script src="/static/script.js"></script>
+    <link rel="stylesheet" href="bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container mt-4">
+        <h1>
+            <img src="/static/kubeflow.png" style="display: inline-block; width: 75px">
+            Kubeflow - Image Classification
+        </h1>
+
+        <div class="section">
+            <h2 class="section-name">Training Configuration</h2>
+            <!--Grid column-->
+            <div class="col-md-9 mb-2">
+                <form id="contact-form" name="contact-form" action="mail.php" method="POST">
+                    <!--Grid row-->
+                    <div class="row mb-2">
+                        <div class="md-form">
+                            <label for="dataset" class="form-label">Datasets (Google Drive or HTTP)</label>
+                            <input type="text" class="form-control" id="dataset"
+                                value="http://107.120.70.138:8000/static/datasets/dogs_cats.zip">
+                        </div>
+                    </div>
+                    <!--Grid row-->
+
+                    <!--Grid row-->
+                    <div class="row">
+                        <!--Grid column-->
+                        <div class="col-md-3">
+                            <div class="md-form">
+                                <label for="train_val_ratio">Train/Val ratio</label>
+                                <input type="text" id="train_val_ratio" name="train_val_ratio" class="form-control" value="0.8:0.1">
+                            </div>
+                        </div>
+                        <!--Grid column-->
+
+                        <!--Grid column-->
+                        <div class="col-md-3">
+                            <div class="md-form">
+                                <label for="learning_rate">Learning Rate</label>
+                                <input type="text" id="learning_rate" name="learning_rate" class="form-control" value="0.001">
+                            </div>
+                        </div>
+                        <!--Grid column-->
+
+                        <!--Grid column-->
+                        <div class="col-md-2">
+                            <div class="md-form">
+                                <label for="num_epochs">Epochs</label>
+                                <input type="text" id="num_epochs" name="num_epochs" class="form-control" value="5">
+                            </div>
+                        </div>
+                        <!--Grid column-->
+
+                        <!--Grid column-->
+                        <div class="col-md-2">
+                            <div class="md-form">
+                                <label for="image_size">Image Size</label>
+                                <input type="text" id="image_size" name="image_size" class="form-control" value="224" disabled readonly>
+                            </div>
+                        </div>
+                        <!--Grid column-->
+
+                        <!--Grid column-->
+                        <div class="col-md-2">
+                            <div class="md-form">
+                                <label for="batch_size">Batch size</label>
+                                <input type="text" id="batch_size" name="batch_size" class="form-control" value="8">
+                            </div>
+                        </div>
+                        <!--Grid column-->
+
+
+                    </div>
+                    <!--Grid row-->
+
+                </form>
+
+            </div>
+            <!--Grid column-->
+        </div>
+
+        <div class="section">
+            <h2 class="section-name">Training - Latest run</h2>
+            <button class="btn btn-primary float-end m-1" onclick="trainModel();">Train Model</button>
+            <button class="btn btn-primary float-end m-1" onclick="getAndShowTaskInstances();">Refresh</button>
+            <ul>
+                <li><b>Pipeline ID:</b> <span id="pipeline_id"></span></li>
+                <li><b>Run ID:</b> <span id="run_id"></span></li>
+            </ul>
+
+            <div class="legend-row">
+                <!-- <div>
+                    <span class="legend-item js-state-legend-item" data-state="queued" style="border-color: gray;">
+                        queued</span><span class="legend-item js-state-legend-item" data-state="running"
+                        style="border-color: lime;">
+                        running</span><span class="legend-item js-state-legend-item" data-state="success"
+                        style="border-color: green;">
+                        success</span><span class="legend-item js-state-legend-item" data-state="failed"
+                        style="border-color: red;">
+                        failed</span><span class="legend-item js-state-legend-item" data-state="up_for_retry"
+                        style="border-color: gold;">
+                        up_for_retry</span><span class="legend-item js-state-legend-item" data-state="up_for_reschedule"
+                        style="border-color: turquoise;">
+                        up_for_reschedule</span><span class="legend-item js-state-legend-item"
+                        data-state="upstream_failed" style="border-color: orange;">
+                        upstream_failed</span><span class="legend-item js-state-legend-item" data-state="skipped"
+                        style="border-color: pink;">
+                        skipped</span><span class="legend-item js-state-legend-item" data-state="scheduled"
+                        style="border-color: tan;">
+                        scheduled</span><span class="legend-item legend-item--no-border js-state-legend-item"
+                        data-state="no_status" style="border-color:rgb(219, 219, 219);">no_status</span>
+                </div> -->
+                <div id="task_instances">
+
+                </div>
+
+                <p>(Click component to get logs)</p>
+
+                <div class="form-floating">
+                    <textarea class="form-control" id="logs" rows="40" cols="50" style="width: 100%; height: 300px;"
+                        readonly>></textarea>
+                    <label for="floatingTextarea2">Logs</label>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- <div class="section">
+            <h2 class="section-name">Evaluation</h2>
+            TODO
+        </div> -->
+
+        <div class="section">
+            <h2 class="section-name">Inference</h2>
+            <form id="formElem">
+                <input id="imageFileElem" type="file" name="image_file" accept="image/*">
+                <input type="submit">
+            </form>
+        </div>
+
+        <div id="loading" style="display: none;">
+            <div class="loadingio-spinner-spinner-q5a316g4z2">
+                <div class="ldio-xco651jwx9d">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+            </div>
+        </div>
+        <p id="outputData" style="font-size: 2rem; font-weight: bolder;"></p>
+        <img id="outputImage" src="" style="max-width: 300px">
+        <div style="width: 100%; clear: both"></div>
+        <div id="extraOutputImages">
+        </div>
+        </p>
+        <script>
+            const toBase64 = file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+    
+            async function process() {
+                loading.style.display = "block";
+                document.getElementById("outputData").value = "";
+                document.getElementById("outputImage").src = "";
+                let file = document.querySelector('#imageFileElem').files[0];
+                let base64Image = await toBase64(file);
+                base64Image = base64Image.split("base64,")[1];
+                let res = await fetch('/run_inference', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        "image": base64Image
+                    })
+                });
+                response = await res.json();
+                console.log(response);
+                
+                if (!response["success"]) {
+                    alert("Error: " + response["error"]);
+                    return;
+                }
+                
+                loading.style.display = "none";
+
+                if (response["outputs"][0][0] > 0.5) {
+                    document.getElementById("outputData").innerHTML = "Class: 0 - Cat"
+                } else {
+                    document.getElementById("outputData").innerHTML = "Class: 1 - Dog"
+                }
+
+                document.getElementById("outputImage").src = "data:image/jpg;base64, " + base64Image;
+                
+            }
+            formElem.onsubmit = async (e) => {
+                e.preventDefault();
+                process();
+            };
+            imageFileElem.onchange = async (e) => {
+                e.preventDefault();
+                process();
+            }
+        </script>
+
+    </div>
+
+</body>
+
+</html>

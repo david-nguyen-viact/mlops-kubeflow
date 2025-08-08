@@ -1,0 +1,20 @@
+name: Model Conversion
+description: Convert pretrained model to production format
+inputs:
+  - {name: input_model, type: Model, description: 'Path to pretrained model'}
+  - {name: input_format, type: String, description: 'Input model format'}
+  - {name: output_format, type: String, description: 'Output model format'}
+
+outputs:
+  - {name: output_model, type: Model, description: 'Path to output model'}
+
+implementation:
+  container:
+    image: 107.120.70.138:5000/image_classifier_convert
+    command: [python3, src/convert.py]
+    args: [
+      --input_model, {inputPath: input_model},
+      --output_model, {outputPath: output_model},
+      --input_format, {inputValue: input_format},
+      --output_format, {inputValue: output_format},
+    ]
